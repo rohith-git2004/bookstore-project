@@ -1,0 +1,227 @@
+1. To create now project : npm create vite@latest tapit-store -- --template react
+2. Clear files (css files and app.jsx)
+3. intsall pages
+fontawesome - https://docs.fontawesome.com/v5/web/use-with/react
+react bootstrap - https://react-bootstrap.github.io/docs/getting-started/introduction
+react theam - https://bootswatch.com/(download bootstrap.min.css format and copypaste in src folder) then import it on main.jsx
+4. create a page folder and create components inside the page folder
+  - The component name should be starts in capital letter with extention .jsx (rfce structure load)
+5. To set path intsall react router-dom for page redirection
+  - npm i react-router-dom
+  - import BrowserRouter in main.jsx
+  - wrap app in BrowserRouter  (in the main.jsx)
+  - in app.jsx imports components inside the routes set path with route
+    <Routes>
+        <Route path ='/' element={<Home/>}/>
+        <Route path='/cart'element={<Cart/>}/>
+        <Route path='/*' element={<Pnf/>}/>
+      </Routes>
+  - create componet folder and create header footer inside the component folder
+  
+  
+  REDUX
+  -----
+
+  - actions are used to upadte state values in store
+  - the output of action in reducer
+  - to access values from store : action dispatch
+    useSelector hook used to dispatch
+       
+  used to avoid props drilling (lifting method connects multiple componets to share data)
+  redux create a storage space and provide data to components
+  to install:
+  redux-cart>npm install @reduxjs/toolkit
+  npm i react-redux
+  wrap the app function with provider (for provide redux store data to all components)
+  <BrowserRouter>
+      <Provider store={name-of-main-store}>
+        <App />
+       </Provider> 
+    </BrowserRouter>
+     
+- create redux folder
+- create a main store(nameStore)
+
+    const productStore = configureStore({
+    reducer:{
+        productReducer : productSlice
+    }
+})
+
+export default productStore
+- the create a folder slice inside the redux
+- create needed slices(product,cartetc.. like slices)
+
+   const productSlice = createSlice({
+    name :'products',
+    initialState:{
+        allProducts:[]
+    }
+   })
+
+- now the value of product reducer is all product
+
+AXIOS api call
+--------------
+
+api call is asynchronus(take delay to fetch data) so it cant do with reducer so
+
+- create like this
+
+   export const getAllProducts = createAsyncThunk('products/getAllProducts',async()=>{
+    const result = await axios.get("https://dummyjson.com/carts")
+   })
+  
+ - createAsyncThunk -action with asynchrouns function is called createAsyncThunk
+ - product - it is in productslice name :'products',
+  product means the value assigned to productSlice and in main store the value assigned to product reducer
+ - getallproducts which page need the data they can call
+ - axios for api call(get,put,post..) 
+
+ - if a page need products call the getAllProduct function
+
+ function Home() {
+  const dispatch = useDispatch()// for useEffect to call function
+
+  useEffect(()=>{
+    dispatch(getAllProducts) // the function call to get all products 
+  },[])
+ }
+
+- useDispatch() → allows us to send actions to Redux.
+
+- useEffect() → runs only once when the page loads.
+
+- dispatch(getAllProducts()) → calls the async function to fetch all products and store them in Redux.
+
+extraReducer 
+------------
+createAsyncThunk to fetch data asynchronously, and then use extraReducers in a Redux slice to handle the thunk’s actions (pending / fulfilled / rejected) and update the Redux state.
+
+  extraReducers:(builder)=>{
+        builder.addCase(getAllProducts.fulfilled,(state,action)=>{   
+            state.allProducts = action.payload - where the all product state is upadted
+        }) }
+
+action.payload = fetched data from api call (result.data.carts)
+
+- but also upadte the loading and error states :-
+
+upate initialState:{
+        allProducts:[], fullfilled
+        loading:true,   loading
+        error:""        rejected 
+    },
+
+- to upadate state with respect to case :
+
+builder.addCase(getAllProducts.fulfilled,(state,action)=>{   // action (function call) with fullfiled condition
+            state.allProducts = action.payload
+            state.loading =false
+            state.error=""
+        }) 
+now we get the data in redux store
+
+- to get data to componet (upadte data)
+  
+  import useselector
+
+    const {loading,getAllProducts,error}=useSelector(state=>state.productReducer)
+    in productReducer have object with 3 keys - loading,getAllProducts,error
+
+
+  NODE.JS
+  --------
+- Create a server folder 
+- create package.json using npm init -y
+- open the package.json and update the scripts : add this - "start":"node index.js",
+- create .env file, which is used to store enviornmental variables of project
+- install all external packages for express server creation
+    packages: expresss,cros,dotenv  : npm i express cors dotenv
+- create .gitignore file and folder that are not added to the git
+- create index.js file for server
+  - import express mdotenv,cors
+  - . config() : it help to load .env file into process.env by default(process is a global object so wecan use .env contents without importing )
+  import this ,
+     - require('dotenv').config()
+       const express = require('express')
+       const cors = require('cors')
+- create server using express
+- enable cors in express server for share data from orgins
+- add json parser to server
+   midlewre decides the the rquest will solve or not
+- create a port where server should listen in web
+- check the post the server is listening or not
+- run it to check working or not : nodemon index.js (in website port 3000, is shows error so resolve with get reqst)
+
+- resolve get reqst to http://localhost:3000/ using server
+ syntax :- server.httpReques(url,rqst,handle function)
+- create folders 
+  - model folder - used to communicate b/w database and server
+  - control folder - used to define logic to resolve each api rqst
+  - Routes folder - to set path for client api
+  - config folder - used to define connection between db and server
+
+  working
+  -------
+  client rqst --> URL defined in routes --> contoller --> Model -->
+                                               |
+           client                       <-- 
+           
+  - create router object
+    -const router = new express.Router()
+  - using router object we can define path for each reqst
+    -router-object.httprqst(path,controller-function)
+
+Mongoose
+--------
+mongoose - to communicate mongo db and node js
+npm i mongoose
+connect mongodb with express js server using mongose : use connect method
+syntax:mpngoose.connect(db connection string)
+
+MongoDb ATLAS
+-------------
+- create project 
+- create / build clusture 
+- create database(name and collection name - it must be plurals)
+- create data base({string type})
+- click clusture -> connect -> username,password(rohith) -> createdatabase user -> chose connection method-> click drivers -> coppy connection link -> done
+security-> ip acces -> edit -> allow access from anywhere ->done
+
+create data base connection
+- add your mongoDb connection string in .env file 
+  - ATLASDBCONNECTION = mongodb+srv://july25:rohith@cluster0.udmeif4.mongodb.net/BOOKSTORE?appName=Cluster0     (rohith-password ,BOOKSTORE - database name)
+- create a config folder in server
+- create a file db.js
+  - import : mongoos
+
+create model for communicate between controller and database : the data base is communicted via models
+- inside folder create js file for each collection in mongoDB
+- to create schema for communicate model and database (inthe model files create schema codes)
+- schema : the structure of data storing in database 
+- create model in same schema file
+- import the model in controller
+
+- Using Model 
+  -----------
+  - create new document : creating objeect for model, save the object using save method of mongoos
+  - insert data to MonogoDB 
+  - Query data :  model-name.find(), findOne(), findById()
+  - update data : model-name.updateOne(), findByIdUpdate()
+  - delete data : findIdAndDelete()
+
+Json web Token( JWT )
+---------------------
+
+- which used for authentication and authorization
+- used for secure communication between server and client
+   - authentication means login -> create token
+   - autherization check the person is logned or not
+- jwt allow ther server to verify a users identity without storing theirmsession on the server
+structure : header.payload.signature
+login reqst -> succesfull -> server generete token ->token give to client -> client store it on session or locl storage -> client sends token in headers for protected routes : "Autherization" : `server <Token>` ->server verify token and grants/denies access
+
+installation :npm install 
+token creation : use sign method
+  - jsonwebtoken.sign(payload,secret-key)

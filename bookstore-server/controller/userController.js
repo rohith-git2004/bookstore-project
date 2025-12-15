@@ -1,0 +1,55 @@
+const  users = require('../models/userModels')
+//jwt
+const jwt = require('jsonwebtoken')
+// register api rqst
+exports.registerController = async (req,res)=>{
+    console.log("inside register contoller");
+    console.log(req.body);
+    const {username,email,password}= req.body
+    try{
+        //check mail in model
+        const existingUser = await users.findOne({email})
+        if(existingUser){
+            res.status(409).json("User Alredy Exist!!! Please Login...")
+        }else{
+            const newUser = new users({
+                username,email,password
+            })
+            await newUser.save() // to add mongo db
+            res.status(200).json(newUser)
+        }
+    }catch(error){
+        console.log(error);
+        
+        res.status(500).json(error)
+    }
+    // res.status(200).json("reqst recived")
+}
+
+//login
+exports.loginController = async (req,res)=>{
+    console.log("inside register contoller");
+    const {email,password}= req.body
+    console.log(email,password);
+    
+    try{
+        //check mail in model
+        const existingUser = await users.findOne({email})
+        if(existingUser){
+            if(password == existingUser.password){
+                //generate token
+                const token = jwt.sign({usermail:existingUser.email,role:existingUser.role},process.env.JWTSECRET)
+                res.status(200).json({user:existingUser,token})
+            }else{
+            res.status(401).json("Incorrect Email / Password")
+            }
+        }else{
+            res.status(404).json("Account Doesnot Exists!!!")
+        }
+    }catch(error){
+        console.log(error);
+        res.status(500).json(error)
+    }
+}
+//usereditprofile
+//admineditprofile
